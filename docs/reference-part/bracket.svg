@@ -316,5 +316,5 @@
     <polygon points="95.92,82.03 97.64,78.23 97.64,63.22" fill="#0a6d7c" stroke="#0a6d7c" stroke-width="0.7" stroke-linejoin="round"/>
     <polygon points="95.92,82.03 97.64,63.22 95.92,64.37" fill="#0a6d7c" stroke="#0a6d7c" stroke-width="0.7" stroke-linejoin="round"/>
   </g>
-  <text x="84" y="116" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#425c6a">100 mm x 100 mm x 20 mm, 3 mm walls</text>
+  <text x="84" y="116" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#425c6a">100 mm x 100 mm x 20 mm, 3 mm walls</text>
 </svg>

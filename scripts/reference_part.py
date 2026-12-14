@@ -245,7 +245,7 @@ def svg(grouped) -> str:
   <g>
 {chr(10).join(body)}
   </g>
-  <text x="{width / 2:.0f}" y="{label_y:.0f}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="13" fill="#425c6a">100 mm x 100 mm x 20 mm, {WALL:g} mm walls</text>
+  <text x="{width / 2:.0f}" y="{label_y:.0f}" text-anchor="middle" font-family="DejaVu Sans, Arial, sans-serif" font-size="7" fill="#425c6a">100 mm x 100 mm x 20 mm, {WALL:g} mm walls</text>
 </svg>
 """
 
