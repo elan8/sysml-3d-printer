@@ -60,14 +60,21 @@ package PrinterDocuments {
       doc /* Each requirement is a need of a stakeholder, stated in the stakeholder's terms and identified by a stable
            * number. None of them says how the product meets it or how that is measured: the system requirements that make
            * each need measurable are in FDM-SRS-001. */
-      @Table { columns = "ID = id, Requirement = name, Text = text"; kind = "requirement"; sort = "id"; }
+      @Table { }
+      @Column { source = ColumnSource::shortId; title = "ID"; sort = SortDirection::ascending; }
+      @Column { source = ColumnSource::name; title = "Requirement"; }
+      @Column { source = ColumnSource::text; title = "Text"; }
+      filter @SysML::RequirementUsage;
       expose StakeholderNeeds::*;
     }
 
     view constraints {
       @Section { title = "Constraints and assumptions"; }
       @Prose { file = "prose/crs-constraints.md"; }
-      @Table { columns = "ID = .id, Assumption = .statement, Owner = .owner"; kind = "part"; }
+      @Table { }
+      @Column { modelFeature = ProjectAssumptions::Assumption::id; title = "ID"; }
+      @Column { modelFeature = ProjectAssumptions::Assumption::statement; title = "Assumption"; }
+      @Column { modelFeature = ProjectAssumptions::Assumption::owner; title = "Owner"; }
       expose ProjectAssumptions::a_market1;
       expose ProjectAssumptions::a_fdm1;
       expose ProjectAssumptions::a_fdm2;
@@ -126,7 +133,11 @@ package PrinterDocuments {
            * same values. */
       view motion {
         @Section { title = "Motion and accuracy"; }
-        @Table { columns = "ID = id, Requirement = name, Text = text, Derived from = derived-from / id"; sort = "id"; }
+        @Table { }
+        @Column { source = ColumnSource::shortId; title = "ID"; sort = SortDirection::ascending; }
+        @Column { source = ColumnSource::name; title = "Requirement"; }
+        @Column { source = ColumnSource::text; title = "Text"; }
+        @Column { source = ColumnSource::shortId; through = ColumnRelation::derivedFrom; title = "Derived from"; }
         expose FdmPrinter::Requirements::'SYS-001';
         expose FdmPrinter::Requirements::'SYS-002';
         expose FdmPrinter::Requirements::'SYS-003';
@@ -138,7 +149,11 @@ package PrinterDocuments {
       }
       view thermal {
         @Section { title = "Heating and extrusion"; }
-        @Table { columns = "ID = id, Requirement = name, Text = text, Derived from = derived-from / id"; sort = "id"; }
+        @Table { }
+        @Column { source = ColumnSource::shortId; title = "ID"; sort = SortDirection::ascending; }
+        @Column { source = ColumnSource::name; title = "Requirement"; }
+        @Column { source = ColumnSource::text; title = "Text"; }
+        @Column { source = ColumnSource::shortId; through = ColumnRelation::derivedFrom; title = "Derived from"; }
         expose FdmPrinter::Requirements::'SYS-009';
         expose FdmPrinter::Requirements::'SYS-010';
         expose FdmPrinter::Requirements::'SYS-011';
@@ -147,13 +162,21 @@ package PrinterDocuments {
       }
       view safety {
         @Section { title = "Power and safety"; }
-        @Table { columns = "ID = id, Requirement = name, Text = text, Derived from = derived-from / id"; sort = "id"; }
+        @Table { }
+        @Column { source = ColumnSource::shortId; title = "ID"; sort = SortDirection::ascending; }
+        @Column { source = ColumnSource::name; title = "Requirement"; }
+        @Column { source = ColumnSource::text; title = "Text"; }
+        @Column { source = ColumnSource::shortId; through = ColumnRelation::derivedFrom; title = "Derived from"; }
         expose FdmPrinter::Requirements::'SYS-014';
         expose FdmPrinter::Requirements::'SYS-015';
       }
       view environment {
         @Section { title = "Environment and handling"; }
-        @Table { columns = "ID = id, Requirement = name, Text = text, Derived from = derived-from / id"; sort = "id"; }
+        @Table { }
+        @Column { source = ColumnSource::shortId; title = "ID"; sort = SortDirection::ascending; }
+        @Column { source = ColumnSource::name; title = "Requirement"; }
+        @Column { source = ColumnSource::text; title = "Text"; }
+        @Column { source = ColumnSource::shortId; through = ColumnRelation::derivedFrom; title = "Derived from"; }
         expose FdmPrinter::Requirements::'SYS-016';
         expose FdmPrinter::Requirements::'SYS-017';
         expose FdmPrinter::Requirements::'SYS-018';
@@ -161,7 +184,11 @@ package PrinterDocuments {
       }
       view printing {
         @Section { title = "Use"; }
-        @Table { columns = "ID = id, Requirement = name, Text = text, Derived from = derived-from / id"; sort = "id"; }
+        @Table { }
+        @Column { source = ColumnSource::shortId; title = "ID"; sort = SortDirection::ascending; }
+        @Column { source = ColumnSource::name; title = "Requirement"; }
+        @Column { source = ColumnSource::text; title = "Text"; }
+        @Column { source = ColumnSource::shortId; through = ColumnRelation::derivedFrom; title = "Derived from"; }
         expose FdmPrinter::Requirements::'SYS-020';
       }
     }
@@ -172,11 +199,11 @@ package PrinterDocuments {
            * requirements derived from the customer requirement and records why that set is complete: meeting all of them
            * leaves nothing of the customer requirement unmet. Every system requirement is derived from at least one
            * customer requirement. */
-      @Table {
-        columns = "Customer requirement = original, Derived system requirements = derived, Why this set is complete = @Rationale.text";
-        kind = "connection";
-        sort = "original";
-      }
+      @Table { }
+      @Column { source = ColumnSource::original; title = "Customer requirement"; sort = SortDirection::ascending; }
+      @Column { source = ColumnSource::derivedRequirements; title = "Derived system requirements"; }
+      @Column { metadataFeature = ModelingMetadata::Rationale::text; title = "Why this set is complete"; }
+      filter @SysML::ConnectionUsage;
       expose FdmPrinter::Traceability::*;
     }
 
@@ -241,7 +268,13 @@ package PrinterDocuments {
       view structure {
         @Section { title = "Motion structure"; }
         doc /* The three structures. The moving mass is that of the worst axis, without the hotend. */
-        @Table { columns = "Design = name, Moving mass = .movingMass, Stiffness (N/m) = .stiffness, Mass = .mass, Cost (EUR) = .cost, Description = text"; kind = "part def"; }
+        @Table { }
+        @Column { source = ColumnSource::name; title = "Design"; }
+        @Column { modelFeature = MotionStructureSystem::StructureSpecification::movingMass; title = "Moving mass"; }
+        @Column { modelFeature = MotionStructureSystem::StructureSpecification::stiffness; title = "Stiffness (N/m)"; }
+        @Column { modelFeature = MotionStructureSystem::StructureSpecification::mass; title = "Mass"; }
+        @Column { modelFeature = MotionStructureSystem::StructureSpecification::cost; title = "Cost (EUR)"; }
+        @Column { source = ColumnSource::text; title = "Description"; }
         expose MotionStructureSystem::CoreXYExtrusionArchitecture;
         expose MotionStructureSystem::CoreXYWideSheetArchitecture;
         expose MotionStructureSystem::BedSlingerArchitecture;
@@ -249,7 +282,13 @@ package PrinterDocuments {
       view drive {
         @Section { title = "Motor drive"; }
         doc /* The three drives. */
-        @Table { columns = "Design = name, Force at speed = .forceAtSpeed, Max belt speed = .maxBeltSpeed, Noise (dB(A)) = .noiseAt1m, Cost (EUR) = .cost, Description = text"; kind = "part def"; }
+        @Table { }
+        @Column { source = ColumnSource::name; title = "Design"; }
+        @Column { modelFeature = MotorDriveSystem::DriveSpecification::forceAtSpeed; title = "Force at speed"; }
+        @Column { modelFeature = MotorDriveSystem::DriveSpecification::maxBeltSpeed; title = "Max belt speed"; }
+        @Column { modelFeature = MotorDriveSystem::DriveSpecification::noiseAt1m; title = "Noise (dB(A))"; }
+        @Column { modelFeature = MotorDriveSystem::DriveSpecification::cost; title = "Cost (EUR)"; }
+        @Column { source = ColumnSource::text; title = "Description"; }
         expose MotorDriveSystem::StepperOpenLoopArchitecture;
         expose MotorDriveSystem::StepperClosedLoopArchitecture;
         expose MotorDriveSystem::ServoBldcArchitecture;
@@ -257,7 +296,13 @@ package PrinterDocuments {
       view hotend {
         @Section { title = "Hotend"; }
         doc /* The three hotends. */
-        @Table { columns = "Design = name, Heater power = .heaterPower, Max flow (mm^3/s) = .maxFlow, Mass = .mass, Cost (EUR) = .cost, Description = text"; kind = "part def"; }
+        @Table { }
+        @Column { source = ColumnSource::name; title = "Design"; }
+        @Column { modelFeature = HotendSystem::HotendSpecification::heaterPower; title = "Heater power"; }
+        @Column { modelFeature = HotendSystem::HotendSpecification::maxFlow; title = "Max flow (mm^3/s)"; }
+        @Column { modelFeature = HotendSystem::HotendSpecification::mass; title = "Mass"; }
+        @Column { modelFeature = HotendSystem::HotendSpecification::cost; title = "Cost (EUR)"; }
+        @Column { source = ColumnSource::text; title = "Description"; }
         expose HotendSystem::StandardHotendArchitecture;
         expose HotendSystem::AllMetalHotendArchitecture;
         expose HotendSystem::HighFlowHotendArchitecture;
@@ -265,14 +310,23 @@ package PrinterDocuments {
       view bed {
         @Section { title = "Heated bed"; }
         doc /* The two beds. */
-        @Table { columns = "Design = name, Heater power = .heaterPower, Cost (EUR) = .cost, Description = text"; kind = "part def"; }
+        @Table { }
+        @Column { source = ColumnSource::name; title = "Design"; }
+        @Column { modelFeature = BedSystem::BedSpecification::heaterPower; title = "Heater power"; }
+        @Column { modelFeature = BedSystem::BedSpecification::cost; title = "Cost (EUR)"; }
+        @Column { source = ColumnSource::text; title = "Description"; }
         expose BedSystem::Bed300WArchitecture;
         expose BedSystem::Bed400WArchitecture;
       }
       view supply {
         @Section { title = "Power supply"; }
         doc /* The three supplies. */
-        @Table { columns = "Design = name, Rated power = .ratedPower, Mass = .mass, Cost (EUR) = .cost, Description = text"; kind = "part def"; }
+        @Table { }
+        @Column { source = ColumnSource::name; title = "Design"; }
+        @Column { modelFeature = PowerSupplySystem::SupplySpecification::ratedPower; title = "Rated power"; }
+        @Column { modelFeature = PowerSupplySystem::SupplySpecification::mass; title = "Mass"; }
+        @Column { modelFeature = PowerSupplySystem::SupplySpecification::cost; title = "Cost (EUR)"; }
+        @Column { source = ColumnSource::text; title = "Description"; }
         expose PowerSupplySystem::Supply360WArchitecture;
         expose PowerSupplySystem::Supply480WArchitecture;
         expose PowerSupplySystem::Supply600WArchitecture;
@@ -280,7 +334,12 @@ package PrinterDocuments {
       view control {
         @Section { title = "Motion and heater control"; }
         doc /* The three control designs. The ringing factor is the residual vibration over what a trapezoidal move leaves. */
-        @Table { columns = "Design = name, Ringing factor = .ringingFactor, Runaway detection = .runawayDetectionTime, Cost (EUR) = .cost, Description = text"; kind = "part def"; }
+        @Table { }
+        @Column { source = ColumnSource::name; title = "Design"; }
+        @Column { modelFeature = MotionControlSystem::ControlSpecification::ringingFactor; title = "Ringing factor"; }
+        @Column { modelFeature = MotionControlSystem::ControlSpecification::runawayDetectionTime; title = "Runaway detection"; }
+        @Column { modelFeature = MotionControlSystem::ControlSpecification::cost; title = "Cost (EUR)"; }
+        @Column { source = ColumnSource::text; title = "Description"; }
         expose MotionControlSystem::BasicControlArchitecture;
         expose MotionControlSystem::StandardControlArchitecture;
         expose MotionControlSystem::AdvancedControlArchitecture;
@@ -290,7 +349,9 @@ package PrinterDocuments {
     view candidates {
       @Section { title = "Candidate printers"; }
       doc /* Each candidate selects one design per subsystem. */
-      @Table { columns = "Candidate = name, Selection = text"; kind = "part def"; }
+      @Table { }
+      @Column { source = ColumnSource::name; title = "Candidate"; }
+      @Column { source = ColumnSource::text; title = "Selection"; }
       expose FdmPrinter::CoreXYClosedShapedIntegration;
       expose FdmPrinter::CoreXYWideServoShapedIntegration;
       expose FdmPrinter::CoreXYOpenShapedIntegration;
@@ -319,7 +380,11 @@ package PrinterDocuments {
       @Section { title = "Requirement satisfaction"; }
       doc /* The printer specification satisfies each system requirement; satisfaction is a design claim, not a test result.
            * The verification of the requirements is in FDM-VVR-001. */
-      @Table { columns = "ID = id, Requirement = name, Satisfied by = satisfied-by"; kind = "requirement"; sort = "id"; }
+      @Table { }
+      @Column { source = ColumnSource::shortId; title = "ID"; sort = SortDirection::ascending; }
+      @Column { source = ColumnSource::name; title = "Requirement"; }
+      @Column { source = ColumnSource::satisfiedBy; title = "Satisfied by"; }
+      filter @SysML::RequirementUsage;
       expose FdmPrinter::Requirements::*;
     }
 
@@ -369,7 +434,10 @@ package PrinterDocuments {
       @Section { title = "Verification cases"; }
       doc /* The verification case of the axis. It is run with a controller firmware and a plant selected by a driver file,
            * for each controller of the results below; its objective is the three requirements it verifies. */
-      @Table { columns = "Case = name, Verifies = verifies"; kind = "verification case"; }
+      @Table { }
+      @Column { source = ColumnSource::name; title = "Case"; }
+      @Column { source = ColumnSource::verifies; title = "Verifies"; }
+      filter @SysML::VerificationCaseUsage;
       expose AxisVerification::*;
     }
 
@@ -386,7 +454,12 @@ package PrinterDocuments {
       doc /* Each system requirement, the verification case that verifies it and its method. An empty cell means the
            * requirement is not verified by simulation: it is judged by the architecture's roll-ups in FDM-SDS-001, or it is
            * open. */
-      @Table { columns = "ID = id, Requirement = name, Verified by = verified-by, Method = verified-by / @VerificationMethod.kind"; kind = "requirement"; sort = "id"; }
+      @Table { }
+      @Column { source = ColumnSource::shortId; title = "ID"; sort = SortDirection::ascending; }
+      @Column { source = ColumnSource::name; title = "Requirement"; }
+      @Column { source = ColumnSource::verifiedBy; title = "Verified by"; }
+      @Column { metadataFeature = AxisVerification::VerificationMethod::kind; through = ColumnRelation::verifiedBy; title = "Method"; }
+      filter @SysML::RequirementUsage;
       expose FdmPrinter::Requirements::*;
     }
 
