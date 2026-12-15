@@ -47,7 +47,7 @@ stator voltages, limited to the supply; the library's dq-frame PMSM model). The 
 
 | Controller | Residual vibration | Settling | Tracking error | Final error | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| Open-loop stepper, trapezoid | 47.6 um | never (201 ms) | 149 um | -44 um | **fails** tracking, settling |
+| Open-loop stepper, trapezoid | 47.6 um | never (201 ms) | 149 um | -43 um | **fails** tracking, settling |
 | Open-loop stepper, shaper 62.08 Hz | 6.4 um | 0 ms | 80 um | -6 um | passes |
 | Open-loop stepper, shaper 69.02 Hz (belt alone) | 10.1 um | 0 ms | 91 um | -8 um | passes |
 | Closed-loop stepper, trapezoid | 39.7 um | 40 ms | 127 um | 1 um | **fails** tracking |

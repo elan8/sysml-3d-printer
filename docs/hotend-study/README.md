@@ -41,6 +41,6 @@ python3 scripts/report_hotend.py
 The report uses NumPy and Matplotlib. The local Run42 verdicts and raw traces are in `build/hotend/`.
 The [published samples](samples.csv) include both runs with the following SHA-256 checksums.
 
-- Run42 executable: `bea1200225351f429cd0ed2649674d7d84ef6d1ce9ae53cd51b927a05888eee6`
+- Run42 executable: `07b56f97174f2fcff0f2b4636c919a47074477af501ccfe6f8a6a639803a3890`
 - Nominal: `44a42808dfc2e63a2b86175ad0cff5eb56cce20ef494a05f7c8c4bcf3c7208c2`
 - Weak heater: `c5b638afba3317432cd1461da37301b3a68ab16bea0b5a7a8a71d38643612b7f`
