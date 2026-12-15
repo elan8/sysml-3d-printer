@@ -66,6 +66,10 @@ limit) and 80 um with it (passes)** ([CoreXY toolpath verification](docs/corexy-
 
 All figures are results of the model and its simulations under stated assumptions, not measurements of a built printer.
 
+The part the printer is sized against is the 100 x 100 x 20 mm [reference bracket](docs/reference-part/README.md):
+
+![The reference bracket](docs/reference-part/bracket.svg)
+
 ## What you can learn from it
 
 The analysis produced results that were not obvious from the requirements:
