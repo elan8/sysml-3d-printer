@@ -25,8 +25,8 @@ Y = 12 mm, and the motors receive unequal belt commands of 28 mm and 4 mm.
 
 The case is [`CoreXYVerification::trackToolpath`](../model/70_verification/CoreXYVerification.sysml), with one scenario
 per toolpath. The test bench, not the firmware, gives the toolpath: a monitor on each carriage
-([`AxisBench.mo`](../model/70_verification/AxisBench.mo)) integrates the toolpath's velocity, shaped where the scenario
-says so. At every observation, every 50 µs, Run42 checks the planar distance between the toolhead and the toolpath
+([`AxisBench.mo`](../model/70_verification/AxisBench.mo)) computes the toolpath, shaped where the scenario says so: in
+closed form for the straight moves, and by integrating the path's speed through the rounded corner. At every observation, every 50 µs, Run42 checks the planar distance between the toolhead and the toolpath
 against SYS-008 (100 µm throughout), SYS-006 (50 µm after the motion) and SYS-007 (20 µm from 50 ms after it).
 
 From the repository root, with a Run42 licence (`run42 login` or `ELAN8_TOKEN`):

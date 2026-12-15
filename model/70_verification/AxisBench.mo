@@ -13,18 +13,24 @@ package AxisBench "The test bench's measurement: where the carriage is, and wher
     Modelica.Mechanics.Translational.Interfaces.Flange_a flange;
     output Real position(unit = "m");
     output Real elapsed(unit = "s");
-    Real reference(unit = "m", start = 0, fixed = true) "Where the toolpath puts the carriage now";
+    output Real reference(unit = "m") "Where the toolpath puts the carriage now";
     output Real motionEnd(unit = "s") "When the toolpath's motion ends";
+  protected
+    final parameter Real rampTime(unit = "s") = speed / acceleration;
+    Real now(unit = "s") "Time since the move began";
+    Real late(unit = "s") "The same, for the shaper's delayed half";
   equation
     flange.f = 0;
     position = flange.s;
     elapsed = time;
-    // The trapezoid's speed is a ramp clipped at the top speed and at zero. A zero-vibration shaper plays half the
-    // move now and half the move delayed by half a period.
-    der(reference) = direction * 0.5 * (
-        max(0, min(min(acceleration * (time - start), speed), acceleration * (start + duration - time)))
-      + max(0, min(min(acceleration * (time - start - shaperDelay), speed),
-          acceleration * (start + shaperDelay + duration - time))));
+    now = time - start;
+    late = time - start - shaperDelay;
+    // The trapezoid's acceleration is +a from 0 to rampTime and -a from duration - rampTime to duration. Integrated
+    // twice that is a sum of ramps squared, exact and without a state. A zero-vibration shaper plays half the move now
+    // and half the move delayed by half a period.
+    reference = direction * 0.25 * acceleration * (
+        max(now, 0) ^ 2 - max(now - rampTime, 0) ^ 2 - max(now - duration + rampTime, 0) ^ 2 + max(now - duration, 0) ^ 2
+      + max(late, 0) ^ 2 - max(late - rampTime, 0) ^ 2 - max(late - duration + rampTime, 0) ^ 2 + max(late - duration, 0) ^ 2);
     motionEnd = start + duration + shaperDelay;
   end Monitor;
 
