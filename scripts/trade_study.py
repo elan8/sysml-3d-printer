@@ -81,6 +81,8 @@ class Model:
                 continue
             value = evaluation["value"]
             number = value["magnitude"] if isinstance(value, dict) else value
+            if isinstance(number, str):
+                continue  # a name, such as a Modelica class, not a figure
             unit = value.get("unit") if isinstance(value, dict) else None
             found[e["effective_name"]] = to_si(number, unit)
         return found

@@ -16,22 +16,22 @@ a simulator:
 | File | Written by | Run again when |
 | --- | --- | --- |
 | `prose/sds-trade-study.md` (and `docs/trade-study.md`) | `python3 scripts/trade_study.py --write` | a design value, a limit or a candidate changes |
-| `prose/vvr-results.md`, `figures/axis-*.svg` (the plots) | `python3 scripts/write_verification_report.py` after `scripts/verify_axis.sh` | the firmware, the plant or the model changes |
+| `prose/vvr-results.md`, `figures/axis-*.svg` (the plots) | `python3 scripts/write_verification_report.py` after `python3 scripts/verify_motion.py` | the firmware, the plant or the model changes |
 
 `figures/axis-plant.svg` is an authored drawing and is not checked against the model.
 
 ## Build
 
 [Doc42](https://github.com/elan8/doc42-release) renders the documents as PDF with the house template in `template/`.
-`doc42 list model` and `doc42 check model` need no account. With the released Doc42, create an API token and set it
-as `ELAN8_TOKEN` to build. Run these commands from the repository root to load the domain library pinned in
-`config/domain-library.json` (v0.9.0):
+`doc42 list model` and `doc42 check model` need no account; to build, create an API token and set it as `ELAN8_TOKEN`.
+Use a Doc42 release that bundles the domain library `config/domain-library.json` pins (0.12.1). The verification
+scenarios use the LabWired mappings of the Run42 library, which comes with the Run42 release `config/run42.json` pins.
+From the repository root:
 
 ```sh
-domain_path="$(PYTHONPATH=scripts python3 -c 'from _spec42 import domain_library_path; print(domain_library_path())')"
-export SPEC42_KPAR_LIBRARY_PATH_DOMAIN="$domain_path"
-doc42 check model --workspace-root .
-doc42 build model --workspace-root . --doc PrinterDocuments::sds --out generated/documents
+run42_library="$(PYTHONPATH=scripts python3 -c 'from _run42 import run42_library; print(run42_library())')"
+doc42 check model --workspace-root . --library-path "$run42_library"
+doc42 build model --workspace-root . --library-path "$run42_library" --doc PrinterDocuments::sds --out generated/documents
 ```
 
 Rendered PDFs go to `generated/documents/`; never commit them. CI builds all four on every run.

@@ -19,8 +19,7 @@ Thanks for helping improve this SysML v2 showcase of a desktop 3D printer.
 
 - If you change a design value, a limit or a requirement, regenerate what is derived from it and commit the result:
   `python3 scripts/trade_study.py --write` writes `docs/trade-study.md` and the trade-study tables of the
-  System Design Specification, and `python3 scripts/generate_axis_drivers.py` writes the Run42 driver files.
-  The tests fail when a generated file is stale.
+  System Design Specification. The tests fail when a generated file is stale.
 - Keep the model layout (`00_context` to `80_documents`, one system package per system under `60_systems`) unless a pull
   request motivates a structural change.
 - Keep requirement identifiers (`USR-...`, `SYS-...`) stable: traceability, the trade study and the documents refer to them.
@@ -32,9 +31,13 @@ Thanks for helping improve this SysML v2 showcase of a desktop 3D printer.
 
 - The Modelica reference cases in `tests/modelica` compare the plant with answers derived without a simulator; a new plant
   class should come with one.
-- The axis controller firmware (`firmware/axis-controller`) is verified by simulation with Run42
-  (`scripts/verify_axis.sh`); `scripts/axis_design.py` is an independent integration that the results are checked against.
-  A change to the gains or the move has to keep the two in agreement (`tests/test_axis_design.py` checks the gains).
+- The motion controller firmware (`firmware/motion-controller`, Cortex-M, run on LabWired) is verified by simulation with
+  Run42 (`python3 scripts/verify_motion.py`); `scripts/axis_design.py` is an independent integration that the results are
+  checked against. A change to the gains or the move has to keep the two in agreement (`tests/test_axis_design.py` checks
+  the gains and the shaper frequencies). After changing the firmware, run `bash firmware/motion-controller/build.sh` and
+  commit the images in `verification/firmware`: CI rebuilds them with the pinned compiler and fails if they differ.
+- The test bench, not the firmware, says where the carriage should be (`model/70_verification/AxisBench.mo`). Keep it
+  that way: a verification that takes the device under test's word for its own target checks nothing.
 
 ## Reporting issues
 

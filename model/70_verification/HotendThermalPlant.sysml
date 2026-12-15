@@ -21,9 +21,11 @@ package HotendThermalPlant {
       resourceUri = "HotendBench.mo";
     }
     attribute ambientTemperature : ThermodynamicTemperatureValue = 298.15 [K];
-    attribute heatCapacity : HeatCapacityValue = HotendSystem::HighFlowHotendArchitecture::thermalMass * 1 [J / K];
-    attribute lossConductance : ThermalConductanceValue =
-      (2.0 * FdmPrinter::Reference::hotendLoss / FdmPrinter::Reference::hotendTargetRise) * 1 [W / K];
+    // The lead hotend's thermal mass (HotendSystem::HighFlowHotendArchitecture::thermalMass) and a conductance of
+    // 2 FdmPrinter::Reference::hotendLoss / hotendTargetRise. Run42 0.3 reads a plant parameter only as a literal, so
+    // the figures are written out here; tests/test_plant_figures.py checks that they are still the model's.
+    attribute heatCapacity : HeatCapacityValue = 18 [J / K];
+    attribute lossConductance : ThermalConductanceValue = 0.042105263157894736 [W / K];
     attribute failureTime : DurationValue = 14 [s];
     attribute remainingAuthority : Real;
     port sensor : TemperatureLink;

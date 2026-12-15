@@ -1,13 +1,10 @@
-"""Run the nominal and weak-heater hotend cases with a local Run42 executable."""
+"""Run the nominal and weak-heater hotend cases with Run42 (the release pinned in config/run42.json, or RUN42)."""
 # SPDX-FileCopyrightText: 2026 Elan8
 # SPDX-License-Identifier: MIT
 import json
-import os
-import shutil
 import subprocess
-import tempfile
-from pathlib import Path
 
+from _run42 import run42_executable
 from _spec42 import REPO_ROOT, domain_library_path
 
 OUT = REPO_ROOT / "build" / "hotend"
@@ -36,13 +33,14 @@ def driver(root, case):
         "initial_inputs": {},
         "rtol": 1e-8,
         "atol": 1e-10,
+        # The thermostat and watchdog are sampled with Modelica clocks (`sample`), which Run42 0.3's native solver
+        # does not run yet; Rumoca's simulation, deprecated in the 0.3 series, still does.
+        "physical_backend": "rumoca",
     }
 
 
 def main():
-    run42 = os.environ.get("RUN42") or shutil.which("run42")
-    if not run42:
-        raise SystemExit("Set RUN42 to your local Run42 executable.")
+    run42 = run42_executable()
     library = domain_library_path() / "model"
     outcomes = []
     for name, (root, case) in CASES.items():
@@ -52,16 +50,11 @@ def main():
         configuration.write_text(json.dumps(driver(root, case), indent=2) + "\n", encoding="utf-8")
         verdicts = evidence / "verdicts.json"
         verdicts.unlink(missing_ok=True)
-        with tempfile.TemporaryDirectory(prefix="hotend-") as scratch:
-            # Run42 publishes the physical wiring from the workspace and applies one driver to one case.
-            workspace = Path(scratch) / "model"
-            shutil.copytree(REPO_ROOT / "model", workspace, ignore=shutil.ignore_patterns("AxisVerification.sysml"))
-            shutil.copytree(REPO_ROOT / "verification" / "hotend" / name, workspace / "hotend-verification")
-            args = [run42, "verify", str(workspace), str(library), "--driver", str(configuration),
-                    "--out", str(verdicts), "--trace-dir", str(evidence / "trace")]
-            for signal in SIGNALS:
-                args.extend(("--trace-signal", signal))
-            outcomes.append(subprocess.run(args, cwd=REPO_ROOT).returncode)
+        args = [run42, "verify", str(REPO_ROOT / "model"), str(library), "--driver", str(configuration), "--case", case,
+                "--out", str(verdicts), "--trace-dir", str(evidence / "trace")]
+        for signal in SIGNALS:
+            args.extend(("--trace-signal", signal))
+        outcomes.append(subprocess.run(args, cwd=REPO_ROOT).returncode)
     return int(any(outcomes))
 
 

@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _spec42 import REPO_ROOT, domain_library_args, find_spec42  # noqa: E402
+from _run42 import run42_library  # noqa: E402
 
 
 def main() -> int:
@@ -48,6 +49,9 @@ def main() -> int:
         str(REPO_ROOT),
         "--workspace-root",
         str(REPO_ROOT),
+        # The Run42 library has the LabWired mappings of the verification scenarios.
+        "--library-path",
+        str(run42_library()),
     ]
 
     if args.include_domain_diagnostics:
@@ -65,10 +69,19 @@ def main() -> int:
     report = json.loads(result.stdout)
 
     error_count = warning_count = information_count = 0
+    tool_gaps = []
     for document in report["documents"]:
         kept = []
         for diagnostic in document.get("diagnostics", []):
             if diagnostic.get("source") == "domain":
+                continue
+            # Spec42 cannot multiply two lengths when it evaluates an analysis expression without values, as the CoreXY
+            # checks of the planar distance do. That is a gap in the editor's evaluation, not in the model: Run42
+            # evaluates the expressions in every run. Report it, but do not count it.
+            if (diagnostic.get("code") == "analysis_evaluation_unresolved"
+                    and "unsupported-unit-operation" in diagnostic.get("message", "")):
+                line = diagnostic.get("range", {}).get("start", {}).get("line", 0) + 1
+                tool_gaps.append(f"{document.get('uri', '').rsplit('/', 1)[-1]}:{line}: {diagnostic['message']}")
                 continue
             kept.append(diagnostic)
             severity = diagnostic.get("severity")
@@ -91,6 +104,8 @@ def main() -> int:
             f"Spec42 SysML validation: {report['summary']['document_count']} documents, "
             f"{error_count} errors, {warning_count} warnings, {information_count} information."
         )
+        for gap in tool_gaps:
+            print(f"Known Spec42 gap, not counted: {gap}")
         print(
             "Domain completeness diagnostics were filtered. Re-run with "
             "--include-domain-diagnostics to include them."
