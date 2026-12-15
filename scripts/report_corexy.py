@@ -8,13 +8,33 @@ import json
 import matplotlib
 import numpy as np
 
+from dataclasses import dataclass
+
 from _spec42 import REPO_ROOT
-from verify_corexy import OUT, SCENARIOS
 
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt  # noqa: E402
 
 REPORT = REPO_ROOT / "docs" / "corexy-study"
+OUT = REPO_ROOT / "build" / "corexy"
+
+
+@dataclass(frozen=True)
+class Scenario:
+    label: str
+    target: tuple[float, float]  # metres, the end of the path, worked out here independently of the firmware
+    shaped: bool = True
+
+
+# The runs of scripts/verify_motion.py, in report order.
+SCENARIOS = {
+    "diagonal": Scenario("Diagonal", (0.016, 0.012)),
+    "x": Scenario("X only", (0.020, 0.0)),
+    "y": Scenario("Y only", (0.0, 0.020)),
+    "opposite": Scenario("Opposite diagonal", (0.016, -0.012)),
+    "corner-unshaped": Scenario("Corner, unshaped", (0.020, 0.020), shaped=False),
+    "corner-shaped": Scenario("Corner, shaped", (0.020, 0.020)),
+}
 START, TRAVEL, SPEED, ACCEL = 0.002, 0.020, 0.300, 10.0
 BLEND, JUNCTION, SHAPER = 0.0005, 0.075, 63.5
 DARK, TEAL, ORANGE, GREY = "#162b3b", "#067c88", "#af4b12", "#63778a"
@@ -56,7 +76,7 @@ def load(name):
     directory = OUT / name
     records = json.loads((directory / "verdicts.json").read_text(encoding="utf-8"))
     record, = records
-    if record["backend"] != "wasm-modelica" or record["verdict"] not in {"pass", "fail"}:
+    if record["backend"] != "elf-modelica" or record["verdict"] not in {"pass", "fail"}:
         raise ValueError(f"{name}: Run42 did not reach an engineering verdict: {record['detail']}")
     evidence = record["evidence"]
     trace = directory / "trace" / evidence["trace"]

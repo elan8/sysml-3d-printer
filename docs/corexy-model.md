@@ -16,34 +16,30 @@ Each axis uses the existing 0.67 kg worst-axis moving-mass estimate. Two equal 6
 The model includes individual rotor inertia, phase currents and belt stretch. Axis-specific gantry mass,
 position-dependent belt stiffness, friction and racking remain uncharacterized. The bed is fixed in Z.
 
-## Local Run42 verification
+## Verification with Run42
 
-The firmware reuses the closed-loop stepper drive and the 63.5 Hz shaper from the equivalent-axis case. The commanded
-20 mm move ends at X = 16 mm and Y = 12 mm, with a path speed of 300 mm/s and acceleration of 10 m/s². The motors
-receive unequal belt commands of 28 mm and 4 mm. The controller only reads motor-side encoders. The test bench uses
-the true carriage positions to check the planar tracking error, residual vibration and settling time against
-SYS-008, SYS-006 and SYS-007, and checks each final coordinate.
+The motion controller's firmware (`firmware/motion-controller`, built for an STM32F407 and run on LabWired) drives both
+motors with the closed-loop stepper drive and the 63.5 Hz shaper of the equivalent-axis case. It reads only the two
+motor-side encoders, through the ADC. On the diagonal, the 20 mm move at 300 mm/s and 10 m/s² ends at X = 16 mm and
+Y = 12 mm, and the motors receive unequal belt commands of 28 mm and 4 mm.
 
-Use a local Run42 development build, the unpacked SysML standard library, and Modelica Standard Library 4.1.0.
-Set `RUN42` to the executable and `SPEC42_STDLIB_ROOT` to the unpacked SysML library. Set `RUN42_ENGINES` to a
-directory containing `msl/` with the Modelica Standard Library and `Elan8/` from the v0.9.0 Modelica release.
-From the repository root, run:
+The case is [`CoreXYVerification::trackToolpath`](../model/70_verification/CoreXYVerification.sysml), with one scenario
+per toolpath. The test bench, not the firmware, gives the toolpath: a monitor on each carriage
+([`AxisBench.mo`](../model/70_verification/AxisBench.mo)) integrates the toolpath's velocity, shaped where the scenario
+says so. At every observation, every 50 µs, Run42 checks the planar distance between the toolhead and the toolpath
+against SYS-008 (100 µm throughout), SYS-006 (50 µm after the motion) and SYS-007 (20 µm from 50 ms after it).
+
+From the repository root, with a Run42 licence (`run42 login` or `ELAN8_TOKEN`):
 
 ```sh
-rustup target add wasm32-unknown-unknown
-python3 scripts/verify_corexy.py --suite
+python3 scripts/verify_motion.py diagonal x y opposite corner-shaped corner-unshaped
 python3 scripts/report_corexy.py
 ```
 
-The first script builds the Wasm guests and writes the Run42 verdict and traces for each case to `build/corexy/`.
-Use `--case x` to run just one named scenario or `--jobs 3` to run up to three simulations concurrently.
-The toolpath case runs in a workspace separate from the existing one-axis cases. The second script, which needs
-NumPy and Matplotlib, generates the [design study and charts](corexy-study/README.md) from the six recorded traces.
-Run it after all six cases have produced an engineering verdict. A failed requirement makes the verification
-command return a nonzero status and still produces evidence for the report.
-
-To render the study PDF with Doc42, set `SPEC42_KPAR_LIBRARY_PATH_DOMAIN` to the unpacked v0.9.0 domain library
-directory and run `doc42 build docs/corexy-study --workspace-root . --doc CoreXYStudy::report --out generated/documents`.
+The first script uses the Run42 release `config/run42.json` pins and writes each verdict and its traces to
+`build/corexy/`. The unshaped corner is expected to fail; the script checks every verdict against the expected one. The
+second, which needs NumPy and Matplotlib, recomputes the metrics from each hashed trace, refuses to write a report when
+they disagree with Run42's verdict, and generates the [design study and charts](corexy-study/README.md).
 
 The Modelica reference check in `tests/modelica/run.sh` holds the pulleys at unequal fixed positions. Starting both
 masses at rest, it compares the X and Y trajectories with the closed-form spring response about the transformed

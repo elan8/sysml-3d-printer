@@ -413,7 +413,7 @@ package PrinterDocuments {
       }
       view scope {
         @Section { title = "Scope"; }
-        doc /* The report covers the verification of the lead candidate's motion axis by simulation, and states which requirements are not yet verified. It is rewritten from the results of scripts/verify_axis.sh. */
+        doc /* The report covers the verification of the lead candidate's motion axis by simulation, with the motion controller's firmware in the loop, and states which requirements are not yet verified. Its results are rewritten from the runs of scripts/verify_motion.py. The CoreXY toolpaths, the hotend and the print-job supervisor are reported in the repository's studies. */
       }
       view conventions {
         @Section { title = "Document conventions"; }
@@ -432,13 +432,18 @@ package PrinterDocuments {
 
     view cases {
       @Section { title = "Verification cases"; }
-      doc /* The verification case of the axis. It is run with a controller firmware and a plant selected by a driver file,
-           * for each controller of the results below; its objective is the three requirements it verifies. */
+      doc /* The verification cases in the model. The motion cases are run once per scenario: a scenario selects the plant
+           * on its test bench, the controller's firmware image and the board, so the same case checks every controller of
+           * the results below. The hotend and supervisor cases verify the print-job supervision requirements. */
       @Table { }
-      @Column { source = ColumnSource::name; title = "Case"; }
+      @Column { source = ColumnSource::qualifiedName; title = "Case"; }
       @Column { source = ColumnSource::verifies; title = "Verifies"; }
       filter @SysML::VerificationCaseUsage;
       expose AxisVerification::*;
+      expose CoreXYVerification::*;
+      expose NominalHotendVerification::*;
+      expose WeakHeaterVerification::*;
+      expose SupervisorVerification::*;
     }
 
     view results {

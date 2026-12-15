@@ -1,0 +1,42 @@
+# SPDX-FileCopyrightText: 2026 Elan8
+# SPDX-License-Identifier: MIT
+# The printer's motion controller as Cortex-M4F firmware for an STM32F407, run in simulation by Run42 on LabWired.
+# The algorithm (src/lib.rs) has no hardware in it and is tested on a PC with `cargo test`; src/main.rs is the board.
+# The drive is an open-loop stepper (the default), a closed-loop stepper (`closed_loop`) or a brushless servo
+# (`servo`). The features `shaper*` choose the frequency of the input shaper in Hz (none by default), and `corexy*`
+# run two closed-loop motors on a CoreXY toolpath. build.sh builds every variant the model uses.
+[workspace]
+
+[package]
+name = "motion_controller"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[features]
+closed_loop = []
+corexy = ["closed_loop"]
+corexy_x = ["corexy"]
+corexy_y = ["corexy"]
+corexy_opposite = ["corexy"]
+corexy_corner = ["corexy"]
+servo = []
+shaper6150 = []
+shaper6208 = []
+shaper6350 = []
+shaper6902 = []
+
+[dependencies]
+libm = "0.2"
+panic-halt = "0.2"
+
+[[bin]]
+name = "motion_controller"
+path = "src/main.rs"
+test = false
+bench = false
+
+[profile.release]
+opt-level = 3
+panic = "abort"
+lto = true

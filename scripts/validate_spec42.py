@@ -24,6 +24,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _spec42 import REPO_ROOT, domain_library_args, find_spec42  # noqa: E402
+from _run42 import run42_library  # noqa: E402
 
 
 def main() -> int:
@@ -48,6 +49,9 @@ def main() -> int:
         str(REPO_ROOT),
         "--workspace-root",
         str(REPO_ROOT),
+        # The Run42 library has the LabWired mappings of the verification scenarios.
+        "--library-path",
+        str(run42_library()),
     ]
 
     if args.include_domain_diagnostics:

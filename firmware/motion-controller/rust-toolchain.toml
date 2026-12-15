@@ -1,0 +1,5 @@
+# The compiler the committed images in verification/firmware were built with; the same compiler gives the same bytes,
+# which CI checks.
+[toolchain]
+channel = "1.99.0"
+targets = ["thumbv7em-none-eabihf"]

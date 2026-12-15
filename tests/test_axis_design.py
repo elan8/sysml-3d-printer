@@ -22,12 +22,15 @@ class AxisDesign(unittest.TestCase):
         return design.metrics(ts, xs, f, *([accel] if accel else []))
 
     def test_the_firmware_has_the_gains_of_the_design(self):
-        source = (ROOT / "firmware" / "axis-controller" / "src" / "lib.rs").read_text(encoding="utf-8")
-        constant = lambda name: float(re.search(rf"const {name}: f64 = ([0-9_.]+);", source).group(1).replace("_", ""))
+        source = (ROOT / "firmware" / "motion-controller" / "src" / "lib.rs").read_text(encoding="utf-8")
+        constant = lambda name: float(re.search(rf"const {name}: f32 = ([0-9_.]+);", source).group(1).replace("_", ""))
         self.assertEqual(constant("STEPPER_KP"), design.STEPPER_KP)
         self.assertEqual(constant("STEPPER_KD"), design.STEPPER_KD)
         self.assertEqual(constant("SERVO_KP"), design.SERVO_KP)
         self.assertEqual(constant("SERVO_KD"), design.SERVO_KD)
+        for feature, frequency in (("shaper6208", design.SHAPER_OPEN), ("shaper6350", design.SHAPER_CLOSED),
+                                   ("shaper6150", design.SHAPER_SERVO), ("shaper6902", design.SHAPER_BELT)):
+            self.assertRegex(source, rf'feature = "{feature}"\)\]\nconst SHAPER_FREQUENCY: f32 = {frequency:.2f};')
 
     def test_without_a_shaper_the_open_loop_stepper_never_settles_and_a_shaper_fixes_it(self):
         bare = self.metrics(design.stepper_open(0.0), 0.0)

@@ -5,10 +5,11 @@
 
 The axis is the one of `model/70_verification/AxisPlant.sysml`: a drive (an open-loop or closed-loop stepper, or a brushless
 servo), a 20-tooth pulley, the belt as a spring and the carriage as a mass. The controllers are the ones of
-`firmware/axis-controller`: a trapezoidal move through an optional zero-vibration shaper, quantised to microsteps, and for
+`firmware/motion-controller`: a trapezoidal move through an optional zero-vibration shaper, quantised to microsteps, and for
 the closed-loop drives a PD position loop (the servo over a PI current loop with decoupling) at 20 kHz. The integration is a
 fixed-step fourth-order Runge-Kutta written here, independent of Rumoca and Run42: the gains of the firmware were chosen
-with it, and its results agree with the Run42 runs of `scripts/verify_axis.sh` to under a micrometre
+with it. It reads an exact encoder and computes in double precision, where the firmware reads a 12-bit encoder and
+computes in single precision; its verdicts agree with the Run42 runs of `scripts/verify_motion.py`
 (`docs/axis-verification.md`).
 
     python3 scripts/axis_design.py            # the nominal move for every controller, then a sweep of the acceleration
@@ -21,7 +22,7 @@ import numpy as np
 
 M, KB, R = 0.67, 1.26e5, 0.0063662            # carriage mass, belt stiffness, pulley radius
 S, D, V, A = 0.002, 0.020, 0.300, 10.0        # start, distance, speed and acceleration of the move
-# Gains of the firmware (firmware/axis-controller/src/lib.rs; tests/test_axis_design.py checks them).
+# Gains of the firmware (firmware/motion-controller/src/lib.rs; tests/test_axis_design.py checks them).
 STEPPER_KP, STEPPER_KD, STEPPER_IMAX = 12_000.0, 15.0, 2.0     # A/m, A s/m, A
 SERVO_KP, SERVO_KD, SERVO_IMAX = 53_000.0, 32.0, 6.0           # A/m, A s/m, A
 # Shaper frequencies: the axis held by the open-loop stepper, under the closed-loop stepper, under the servo, the belt alone.

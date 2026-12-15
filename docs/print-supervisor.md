@@ -60,7 +60,7 @@ cancellation, fault response and recovery. They inject typed events at the super
 state and requests. The discrete heater-fault case checks the response to a reported fault. The
 [hotend study](hotend-study/README.md) couples the same supervisor to a thermal plant to time one simulated
 weak-heater failure. Hardware shutoff and sensor faults remain separate cases.
-[Verification cases](../verification/supervisor/SupervisorVerification.sysml)
+[Verification cases](../model/70_verification/SupervisorVerification.sysml)
 
 Set `RUN42` to a local development executable and `SPEC42_STDLIB_ROOT` to the unpacked SysML standard library.
 Run from the repository root:
