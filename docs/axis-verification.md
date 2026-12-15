@@ -50,7 +50,7 @@ stator voltages, limited to the supply; the library's dq-frame PMSM model). The 
 | Open-loop stepper, trapezoid | 47.6 um | never (201 ms) | 162 um | -44 um | **fails** tracking, settling |
 | Open-loop stepper, shaper 62.08 Hz | 6.4 um | 0 ms | 93 um | -6 um | passes |
 | Open-loop stepper, shaper 69.02 Hz (belt alone) | 10.1 um | 0 ms | 103 um | -8 um | **fails** tracking |
-| Closed-loop stepper, trapezoid | 39.9 um | 47 ms | 131 um | 1 um | **fails** tracking |
+| Closed-loop stepper, trapezoid | 39.9 um | 40 ms | 131 um | 2 um | **fails** tracking |
 | Closed-loop stepper, shaper 63.5 Hz | 1.0 um | 0 ms | 86 um | 0 um | passes |
 | Servo, trapezoid | 37.0 um | 97 ms | 144 um | -6 um | **fails** tracking, settling |
 | Servo, shaper 61.5 Hz | 2.8 um | 0 ms | 84 um | 0 um | passes |

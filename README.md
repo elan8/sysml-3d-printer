@@ -84,7 +84,7 @@ The analysis produced results that were not obvious from the requirements:
   belt stretch m a / k times about 1.4. The 0.1 mm tracking requirement caps the acceleration near 14 m/s^2, only 40 percent
   above the 10 m/s^2 required, so the stiffness of the belt path is the number to measure first. That is with an ideal
   controller; the firmware's real sampling delay costs another 10 to 15 um of tracking, so the margin is smaller still.
-- **A closed-loop stepper damps the axis.** Its position loop's derivative term lets it settle in 47 ms without a shaper,
+- **A closed-loop stepper damps the axis.** Its position loop's derivative term lets it settle in 40 ms without a shaper,
   where an open-loop stepper never settles; a servo does no better than a closed-loop stepper on this axis, at twice the
   price.
 

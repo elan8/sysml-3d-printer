@@ -1,21 +1,21 @@
 | Run | Verdict | Tracking (µm) | Post-move (µm) | Settling (ms) | Endpoint (µm) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| Diagonal | Pass | 65.7 | 3.0 | 0.00 | 0.4 |
-| X only | Pass | 65.8 | 2.2 | 0.00 | 0.4 |
-| Y only | Pass | 65.8 | 2.2 | 0.00 | 0.4 |
-| Opposite diagonal | Pass | 65.7 | 3.0 | 0.00 | 0.4 |
-| Corner, unshaped | Fail | 137.7 | 64.9 | 107.79 | 23.5 |
-| Corner, shaped | Pass | 67.7 | 7.5 | 0.00 | 0.1 |
+| Diagonal | Pass | 80.5 | 4.0 | 0.00 | 1.5 |
+| X only | Pass | 78.9 | 5.0 | 0.00 | 1.8 |
+| Y only | Pass | 80.0 | 4.2 | 0.00 | 2.0 |
+| Opposite diagonal | Pass | 80.5 | 4.0 | 0.00 | 0.5 |
+| Corner, unshaped | Fail | 145.8 | 62.6 | 107.79 | 22.0 |
+| Corner, shaped | Pass | 80.0 | 7.6 | 0.00 | 2.3 |
 
 | Run | A speed (rpm) | B speed (rpm) | A phase peak (A) | B phase peak (A) |
 | --- | ---: | ---: | ---: | ---: |
-| Diagonal | 635 | 93 | 0.26 | 0.16 |
-| X only | 454 | 454 | 0.24 | 0.24 |
-| Y only | 454 | 454 | 0.24 | 0.24 |
-| Opposite diagonal | 93 | 635 | 0.16 | 0.26 |
-| Corner, unshaped | 461 | 454 | 0.34 | 0.26 |
-| Corner, shaped | 454 | 454 | 0.23 | 0.23 |
+| Diagonal | 640 | 99 | 0.45 | 0.41 |
+| X only | 456 | 456 | 0.44 | 0.44 |
+| Y only | 456 | 457 | 0.44 | 0.44 |
+| Opposite diagonal | 99 | 640 | 0.41 | 0.45 |
+| Corner, unshaped | 465 | 458 | 0.54 | 0.43 |
+| Corner, shaped | 458 | 460 | 0.39 | 0.44 |
 
-The unshaped corner **failed** the verification case. The shaped corner **passed**. Peak tracking error was 137.7 µm without shaping and 67.7 µm with shaping, against a 100 µm limit.
+The unshaped corner **failed** the verification case. The shaped corner **passed**. Peak tracking error was 145.8 µm without shaping and 80.0 µm with shaping, against a 100 µm limit.
 
-The measured path came within 155.8 µm of the sharp vertex without shaping and within 188.6 µm with shaping. The nominal quadratic blend passes 176.8 µm from the vertex. This describes corner geometry, while tracking error is measured against each run's own commanded path.
+The measured path came within 156.7 µm of the sharp vertex without shaping and within 187.7 µm with shaping. The nominal quadratic blend passes 176.8 µm from the vertex. This describes corner geometry, while tracking error is measured against each run's own commanded path.

@@ -88,7 +88,7 @@ def main():
 
     text = f"""The axis was verified with {run42} for seven controllers: an open-loop stepper, a closed-loop stepper and a brushless servo, each without an input shaper and with one tuned to its own axis, and the open-loop stepper also with a shaper tuned to the belt alone. Each controller is the motion controller's Cortex-M firmware, built for an STM32F407 and run on LabWired's emulation of it, in the loop with the Modelica plant of the axis. The firmware reads its encoder through the ADC, as a real board would. The move is 20 mm at 300 mm/s and 10,000 mm/s^2. Each controller is a scenario of `AxisVerification`, and the cases are `stepperMoveTest` and `servoMoveTest`. This section is written by `scripts/write_verification_report.py` from the runs of `scripts/verify_motion.py`.
 
-The case asserts at every observation of the 0.3 s run, every 50 us: the carriage stays within 0.1 mm of the commanded position (SYS-008); after the commanded motion it stays within 0.05 mm of the 20 mm target (SYS-006); and from 50 ms after it, within 20 um (SYS-007). The verdict is Run42's; the table measures the same trace to show by how much.
+The case asserts at every observation of the 0.3 s run, every 50 us: the carriage stays within 0.1 mm of the toolpath the test bench computes (SYS-008); after the motion it stays within 0.05 mm of the 20 mm target (SYS-006); and from 50 ms after it, within 20 um (SYS-007). The verdict is Run42's; the table measures the same trace to show by how much.
 
 | Controller | Residual vibration | Settling | Tracking error | Final error | Verdict |
 | --- | --- | --- | --- | --- | --- |
