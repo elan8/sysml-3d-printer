@@ -47,28 +47,25 @@ stator voltages, limited to the supply; the library's dq-frame PMSM model). The 
 
 | Controller | Residual vibration | Settling | Tracking error | Final error | Verdict |
 | --- | --- | --- | --- | --- | --- |
-| Open-loop stepper, trapezoid | 47.6 um | never (201 ms) | 162 um | -44 um | **fails** tracking, settling |
-| Open-loop stepper, shaper 62.08 Hz | 6.4 um | 0 ms | 93 um | -6 um | passes |
-| Open-loop stepper, shaper 69.02 Hz (belt alone) | 10.1 um | 0 ms | 103 um | -8 um | **fails** tracking |
-| Closed-loop stepper, trapezoid | 39.9 um | 40 ms | 131 um | 2 um | **fails** tracking |
-| Closed-loop stepper, shaper 63.5 Hz | 1.0 um | 0 ms | 86 um | 0 um | passes |
-| Servo, trapezoid | 37.0 um | 97 ms | 144 um | -6 um | **fails** tracking, settling |
-| Servo, shaper 61.5 Hz | 2.8 um | 0 ms | 84 um | 0 um | passes |
+| Open-loop stepper, trapezoid | 47.6 um | never (201 ms) | 149 um | -44 um | **fails** tracking, settling |
+| Open-loop stepper, shaper 62.08 Hz | 6.4 um | 0 ms | 80 um | -6 um | passes |
+| Open-loop stepper, shaper 69.02 Hz (belt alone) | 10.1 um | 0 ms | 91 um | -8 um | passes |
+| Closed-loop stepper, trapezoid | 39.7 um | 40 ms | 127 um | 1 um | **fails** tracking |
+| Closed-loop stepper, shaper 63.5 Hz | 1.0 um | 0 ms | 73 um | 0 um | passes |
+| Servo, trapezoid | 36.9 um | 97 ms | 137 um | -7 um | **fails** tracking, settling |
+| Servo, shaper 61.5 Hz | 2.8 um | 0 ms | 73 um | 0 um | passes |
 
 The verdicts are Run42's, from the assertions; the measurements are of the same traces, against the bench's toolpath.
 
 - **Without a shaper no drive meets the tracking limit**, and only the closed-loop stepper settles in time: its position
   loop has a derivative term, which damps the 63 Hz mode. The open-loop stepper has no damping to speak of and never settles.
-- **With a shaper tuned to the axis every drive passes**, with 1 to 6 um of residual vibration, which is what the
-  microstep quantisation (12.5 um steps at 20 kHz) leaves.
-- **A mistuned shaper still damps the ringing, but costs tracking margin.** Tuned 11 percent off, to the belt alone, it
-  leaves 10 um of vibration but the carriage trails the toolpath by 103 um, just over the limit. The shaper needs
-  calibrating on the built axis.
-- **The sampled loop costs about 13 um of tracking.** Each output reaches the motor one to two control periods after the
-  sample it was computed from, as in a real interrupt-driven controller that writes its outputs on the next tick. That
-  delay alone is about 15 um of travel at 300 mm/s, and it is why every drive tracks 10 to 15 um worse here than in an
-  idealised controller that acts at the instant it samples (`scripts/axis_design.py`, and this repository's earlier
-  WebAssembly runs).
+- **With a shaper every drive passes**, with 1 to 6 um of residual vibration, which is what the microstep quantisation
+  (12.5 um steps at 20 kHz) leaves. The shaper is forgiving: tuned 11 percent off, to the belt alone, it still leaves
+  10 um and tracks within 91 um.
+- **The firmware agrees with the design.** The tracking errors are within a micrometre or two of the independent
+  integration in `scripts/axis_design.py`, which has an exact encoder and computes in double precision: the 12-bit
+  encoder and single-precision firmware cost next to nothing on this axis. At each 50 us tick the firmware reads its
+  sensors and its outputs act for the rest of the tick, as on the board.
 - **The closed-loop axes resonate where the stepper's holding stiffness used to be.** The position loop gives a stiffness
   of about 5.6e5 N/m at the belt for the closed-loop stepper and 5.0e5 for the servo, so the first mode is 63.5 and 61.5 Hz,
   close to the open-loop stepper's 62.08 Hz. A softer loop would lower it (a stiffness of 1e5 gives 44 Hz, under the 50 Hz
@@ -102,9 +99,8 @@ number that decides how fast this printer can go, which makes a measurement of i
 ## What it means for the architecture
 
 The trade study chose a candidate with input shaping (`ADR-001`), and the simulation agrees: without a shaper no drive
-meets the tracking limit. It also shows that the resonance estimate was off by 10 percent, and that a shaper tuned to that
-estimate damps the ringing but loses the tracking margin. The printer needs its shaper calibrated on the built axis, and
-its belt stiffness measured: together they decide how much of the 0.1 mm tracking budget is left.
+meets the tracking limit. It also shows that the resonance estimate was off by 10 percent and that this does not matter
+much to a shaper, so calibration needs to be good but not exact.
 
 ## Not yet
 

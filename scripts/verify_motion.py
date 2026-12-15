@@ -50,11 +50,11 @@ STEPPER, SERVO = "AxisVerification::stepperMoveTest", "AxisVerification::servoMo
 TOOLPATH = "CoreXYVerification::trackToolpath"
 
 RUNS = {
-    # Without a shaper the axis rings or does not track; with one tuned to the axis every drive passes. A shaper tuned
-    # 11 percent off, to the belt alone, still damps the ringing but just misses the tracking limit.
+    # Without a shaper the axis rings or does not track; with one every drive passes, also with a shaper tuned 11 percent
+    # off, to the belt alone.
     "open-trapezoid": Run("AxisVerification::openTrapezoid", STEPPER, "fail", AXIS),
     "open-shaped": Run("AxisVerification::openShaped", STEPPER, "pass", AXIS),
-    "open-mistuned": Run("AxisVerification::openMistuned", STEPPER, "fail", AXIS),
+    "open-mistuned": Run("AxisVerification::openMistuned", STEPPER, "pass", AXIS),
     "closed-trapezoid": Run("AxisVerification::closedTrapezoid", STEPPER, "fail", AXIS),
     "closed-shaped": Run("AxisVerification::closedShaped", STEPPER, "pass", AXIS),
     "servo-trapezoid": Run("AxisVerification::servoTrapezoid", SERVO, "fail", AXIS),
