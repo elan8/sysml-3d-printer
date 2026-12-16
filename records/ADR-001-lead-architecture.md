@@ -29,8 +29,7 @@ need a simulation), and `docs/axis-verification.md` simulates one axis with each
   10,000 mm/s^2 is 51 um against 50 um (SYS-006), and the ringing limit alone caps the acceleration at
   9,800 mm/s^2 (SYS-003). With the shaper the residual vibration is 6 um and the ringing limit allows 78 m/s^2.
   The simulation of one axis (`docs/axis-verification.md`) confirms it: without a shaper the carriage does not
-  settle within 20 um, with one it does, even when the shaper is tuned 11 percent off. Tuned that far off it
-  just misses the 0.1 mm tracking limit, so the shaper has to be calibrated on the built axis.
+  settle within 20 um, with one it does, even when the shaper is tuned 11 percent off.
 - **The belt, not the motor, limits the acceleration.** Every shaped candidate's motors allow 59 to 104 m/s^2 and
   the ringing limit 78, but the belt stretches by m a / k, and the tracking error of a move is about 1.4 times that
   (simulated: 72 to 80 um at 10 m/s^2 for all three drives, growing in proportion). The 0.1 mm tracking limit

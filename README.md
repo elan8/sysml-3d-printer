@@ -59,8 +59,8 @@ These counts cover the requirements the architecture decides, not a physical ver
 ([ADR-001](records/ADR-001-lead-architecture.md) gives the reasoning and what is still open). The choice is then tested
 by simulation with the controller's firmware in the loop: Cortex-M code for the printer's STM32F407, run by
 [Run42](https://github.com/elan8/run42-release) on an emulation of the chip, against the Modelica plant. On a blended
-corner taken at 75 mm/s (about 8 m/s^2) the peak tracking error is **146 um without input shaping (fails the 100 um
-limit) and 80 um with it (passes)** ([CoreXY toolpath verification](docs/corexy-study/README.md)).
+corner taken at 75 mm/s (about 8 m/s^2) the peak tracking error is **139 um without input shaping (fails the 100 um
+limit) and 68 um with it (passes)** ([CoreXY toolpath verification](docs/corexy-study/README.md)).
 
 ![Tracking error of the corner with and without input shaping](docs/corexy-study/motion-errors.svg)
 
@@ -77,17 +77,16 @@ The analysis produced results that were not obvious from the requirements:
 - **A bed-slinger cannot reach the 50 Hz resonance requirement, whatever the electronics.** Its worst axis is the 1.6 kg bed
   and part on one belt: 38 Hz, against 69 Hz for a CoreXY toolhead. It also overruns the footprint and cannot track within
   0.1 mm at the required acceleration.
-- **Input shaping is what meets the ringing limit, and it needs calibrating.** Without a shaper the carriage never
-  settles within 20 um after a 10 m/s^2 move; with one it leaves 6 um. Tuned 11 percent off, to the belt alone, the shaper
-  still damps the ringing to 10 um, but the carriage then trails the toolpath by 103 um, just over the 0.1 mm limit.
+- **Input shaping is what meets the ringing limit.** Without a shaper the carriage never settles within 20 um after a
+  10 m/s^2 move; with one it leaves 6 um, and the shaper is forgiving: tuned 11 percent off, to the belt alone, it still
+  leaves 10 um and tracks within 91 um.
 - **A stepper motor is part of the axis.** Holding its position it is a spring 4.4 times as stiff as the belt, with a rotor
   that adds a fifth of the carriage's mass. That lowers the first resonance from the 69 Hz of the belt and the moving mass
   alone to 62 Hz, which a first estimate misses.
 - **The belt, not the drive, limits the acceleration.** In simulation an open-loop stepper, a closed-loop stepper and a
   brushless servo all follow a move without losing steps, even at 120 m/s^2, and all have the same tracking error: the
   belt stretch m a / k times about 1.4. The 0.1 mm tracking requirement caps the acceleration near 14 m/s^2, only 40 percent
-  above the 10 m/s^2 required, so the stiffness of the belt path is the number to measure first. That is with an ideal
-  controller; the firmware's real sampling delay costs another 10 to 15 um of tracking, so the margin is smaller still.
+  above the 10 m/s^2 required, so the stiffness of the belt path is the number to measure first.
 - **A closed-loop stepper damps the axis.** Its position loop's derivative term lets it settle in 40 ms without a shaper,
   where an open-loop stepper never settles; a servo does no better than a closed-loop stepper on this axis, at twice the
   price.

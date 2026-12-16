@@ -94,9 +94,9 @@ The case asserts at every observation of the 0.3 s run, every 50 us: the carriag
 | --- | --- | --- | --- | --- | --- |
 """ + "\n".join(rows) + f"""
 
-**Reading the results.** Without a shaper no drive meets the tracking limit, and only the closed-loop stepper settles in time, because the derivative term of its position loop damps the 63 Hz mode; the open-loop stepper has no damping to speak of and never settles. With a shaper tuned to the axis every drive passes, with 1 to 6 um of residual vibration, which is what the microstep quantisation (12.5 um steps at 20 kHz) leaves. A shaper tuned 11 percent off, to the belt alone, still damps the ringing to 10 um, but the carriage then trails the toolpath by just over 0.1 mm: the shaper has to be calibrated on the built axis. Each output of the firmware reaches the motor one to two control periods after the sample it was computed from, as in an interrupt-driven controller, which costs 10 to 15 um of tracking.
+**Reading the results.** Without a shaper no drive meets the tracking limit, and only the closed-loop stepper settles in time, because the derivative term of its position loop damps the 63 Hz mode; the open-loop stepper has no damping to speak of and never settles. With a shaper every drive passes, with 1 to 6 um of residual vibration, which is what the microstep quantisation (12.5 um steps at 20 kHz) leaves. The shaper is forgiving: tuned 11 percent off, to the belt alone, it still leaves 10 um. At each 50 us tick the firmware reads its sensors and its outputs act for the rest of the tick, as on the board.
 
-**Cross-check.** An independent integration of the whole axis in Python (`scripts/axis_design.py`, a fixed-step Runge-Kutta where the gains were chosen, with an exact encoder) gives the same verdicts. The firmware's encoder resolves 0.6 um and the firmware computes in single precision, so the numbers differ from it by up to a few micrometres.
+**Cross-check.** An independent integration of the whole axis in Python (`scripts/axis_design.py`, a fixed-step Runge-Kutta where the gains were chosen, with an exact encoder and double precision) gives the same verdicts and tracking errors within a micrometre or two.
 
 **The belt limits the acceleration.** The same design script sweeps the acceleration of a shaped move (tracking error against the commanded position):
 
